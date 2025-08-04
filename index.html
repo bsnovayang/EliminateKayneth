@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fate/Zero：切嗣的選擇</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #0d1a26;
+            color: #f0f0f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .game-container {
+            width: 100%;
+            max-width: 800px;
+            background-color: #1a2a3a;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+            padding: 30px;
+            text-align: center;
+        }
+        h1 {
+            color: #e6b800;
+            border-bottom: 2px solid #e6b800;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        p {
+            line-height: 1.8;
+            text-align: left;
+            margin-bottom: 20px;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .options button {
+            background-color: #334d66;
+            color: #fff;
+            border: none;
+            padding: 15px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: background-color 0.3s;
+        }
+        .options button:hover {
+            background-color: #476b88;
+        }
+        #result-display {
+            margin-top: 30px;
+            text-align: left;
+        }
+        #result-display h2 {
+            color: #e6b800;
+        }
+        .restart-button {
+            margin-top: 20px;
+            background-color: #cc0000;
+            padding: 10px 20px;
+            border: none;
+            color: white;
+            cursor: pointer;
+            border-radius: 5px;
+            font-size: 16px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <div id="start-screen">
+        <h1>【Fate/Zero：切嗣的選擇】</h1>
+        <p>你，衛宮切嗣，站在冬木市的夜色中，望著肯尼斯魔術師的大樓。你的手中沒有魔術，只有你的信念和各種現代武器。你的目標是：徹底擊潰肯尼斯。</p>
+        <p>你深知，肯尼斯的魔術工房防禦極強，他的月靈髓液更是恐怖的武器。你不能和他正面對決。你必須用你的智慧，從魔術師的防禦盲點下手。</p>
+        <p>請選擇你的作戰方案：</p>
+        <div class="options">
+            <button onclick="selectOption('A')">A. 大樓爆破：在各處埋下大量炸藥，引爆整棟建築。</button>
+            <button onclick="selectOption('B')">B. 灌入水泥：調動工程車，從頂部或管道灌入大量水泥。</button>
+            <button onclick="selectOption('C')">C. 抽空氧氣：密封大樓，利用工業設備將內部的空氣抽出。</button>
+            <button onclick="selectOption('D')">D. 加熱大樓：使用高溫燃燒彈或設備，將內部加熱到極高溫。</button>
+            <button onclick="selectOption('E')">E. 冷凍大樓：使用液態氮，將內部急速降溫至冰點以下。</button>
+        </div>
+    </div>
+    
+    <div id="result-display" style="display:none;">
+        <h2 id="result-title"></h2>
+        <p id="result-text"></p>
+        <button id="restart-button" class="restart-button" onclick="restartGame()">重新開始</button>
+    </div>
+</div>
+
+<script>
+    const startScreen = document.getElementById('start-screen');
+    const resultDisplay = document.getElementById('result-display');
+    const resultTitle = document.getElementById('result-title');
+    const resultText = document.getElementById('result-text');
+    const restartButton = document.getElementById('restart-button');
+
+    const outcomes = {
+        'A': {
+            title: '選擇了 A. 大樓爆破',
+            text: '你選擇了最直接、最暴力的手段。當炸藥引爆時，巨大的衝擊波和碎片瞬間摧毀了肯尼斯的魔術工房。雖然他憑藉魔術勉強保住一命，但雙腿盡失，魔術迴路也受到嚴重破壞，徹底失去了作為魔術師的戰鬥能力。他從此陷入了無盡的絕望。'
+        },
+        'B': {
+            title: '選擇了 B. 灌入水泥',
+            text: '你調動了工程車，從大樓的頂部管道灌入了大量的液態水泥。肯尼斯的月靈髓液雖然能抵擋一小部分，但在無窮無盡的水泥面前，顯得毫無抵抗之力。當水泥凝固時，他被徹底封死在工房中，最強大的武器也被硬生生鎖住，最終窒息而亡。'
+        },
+        'C': {
+            title: '選擇了 C. 抽空氧氣',
+            text: '你將大樓徹底密封，並利用工業真空泵抽空內部的空氣。一開始肯尼斯並未察覺，直到他感到頭暈、窒息。此時，他最強大的月靈髓液也無法幫他製造氧氣。在無力反抗的絕望中，他眼睜睜地看著自己因為缺氧而死去。'
+        },
+        'D': {
+            title: '選擇了 D. 加熱大樓',
+            text: '你使用了高溫燃燒彈和加熱設備。高溫讓大樓變成了一個巨大的烤箱，肯尼斯的魔術工房和他的肉體在熱浪中逐漸被摧毀。他的月靈髓液在極高溫下開始變得不穩定，最終沸騰汽化。他在灼熱的痛苦中，意識到自己被最原始的物理法則所擊敗。'
+        },
+        'E': {
+            title: '選擇了 E. 冷凍大樓',
+            text: '你使用液態氮將大樓內部急速降溫。一開始肯尼斯還能抵抗，但當溫度降到零下四十度以下，他的月靈髓液徹底凝固，變成一塊冰冷的固體。他最強大的武器就此失效，身體因失溫而僵硬。他在極度的絕望和寒冷中，最終被凍結成了一座魔術師的冰雕。'
+        }
+    };
+
+    function selectOption(choice) {
+        const outcome = outcomes[choice];
+        resultTitle.textContent = outcome.title;
+        resultText.textContent = outcome.text;
+        
+        startScreen.style.display = 'none';
+        resultDisplay.style.display = 'block';
+        restartButton.style.display = 'block';
+    }
+
+    function restartGame() {
+        startScreen.style.display = 'block';
+        resultDisplay.style.display = 'none';
+        restartButton.style.display = 'none';
+    }
+</script>
+
+</body>
+</html>
